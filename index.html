@@ -73,12 +73,12 @@
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyT5ioOX-g-sq68CzXGFmVYjVhRs2zW0Mx2sKYGV8UrvBAEYo_ERYEJgRguo2shXYs-cw/exec";
 
 const CREATIVES = [
-  { id: "A_hook-almost",      name: "A · Airport", drop: true,  words: "DEPART, FLIGHT, RUNWAY, ARRIVE" },
-  { id: "airport_static",     name: "Airport",     drop: false, words: "DEPART, FLIGHT, RUNWAY, ARRIVE" },
-  { id: "street-food_drop",   name: "Street Food", drop: true,  words: "BURGER, DONUT, FRIES, KEBABS" },
-  { id: "street-food_static", name: "Street Food", drop: false, words: "BURGER, DONUT, FRIES, KEBABS" },
-  { id: "pets_drop",          name: "Pets",        drop: true,  words: "PUPPY, RABBIT, KITTY, FERRET" },
-  { id: "pets_static",        name: "Pets",        drop: false, words: "PUPPY, RABBIT, KITTY, FERRET" },
+  { id: "A_hook-almost",      name: "A · Airport", drop: true,  words: "PILOTS, FLIGHT, RUNWAY, TICKET" },
+  { id: "airport_static",     name: "Airport",     drop: false, words: "PILOTS, FLIGHT, RUNWAY, TICKET" },
+  { id: "street-food_drop",   name: "Street Food", drop: true,  words: "BURGER, DONUT, FRIES, HOTDOG" },
+  { id: "street-food_static", name: "Street Food", drop: false, words: "BURGER, DONUT, FRIES, HOTDOG" },
+  { id: "pets_drop",          name: "Pets",        drop: true,  words: "PUPPY, RABBIT, MOUSE, TURTLE" },
+  { id: "pets_static",        name: "Pets",        drop: false, words: "PUPPY, RABBIT, MOUSE, TURTLE" },
   { id: "pirates_drop",       name: "Pirates",     drop: true,  words: "ANCHOR, CANNON, SWORD, PLANK" },
   { id: "pirates_static",     name: "Pirates",     drop: false, words: "ANCHOR, CANNON, SWORD, PLANK" },
   { id: "beach_drop",         name: "Beach",       drop: true,  words: "TOWEL, LOTION, VISOR, SURF" },
@@ -109,7 +109,7 @@ status.textContent = BACKEND_URL
 
 grid.innerHTML = CREATIVES.map(c => `
   <article class="card" id="card-${c.id}" data-kind="${c.drop ? "drop" : "static"}">
-    <video src="videos/wordpile_${c.id}.mp4?v=3" poster="posters/wordpile_${c.id}.jpg?v=2" controls playsinline preload="none"></video>
+    <video src="videos/wordpile_${c.id}.mp4?v=4" poster="posters/wordpile_${c.id}.jpg?v=4" controls playsinline preload="none"></video>
     <div class="body">
       <div class="title"><b>${c.name}</b><span class="tag ${c.drop ? "drop" : ""}">${label(c)}</span></div>
       <div class="words">${c.words}</div>
