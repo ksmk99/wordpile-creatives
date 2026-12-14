@@ -66,6 +66,10 @@
 <main>
   <p class="status" id="status"></p>
   <div class="grid" id="grid"></div>
+  <section class="results">
+    <h2>Сводка по всем голосам</h2>
+    <div id="results"></div>
+  </section>
 </main>
 <script>
 {
@@ -104,7 +108,7 @@ voterInput.addEventListener("input", () => { state.voter = voterInput.value.trim
 voterInput.addEventListener("change", () => { CREATIVES.forEach(c => { if (state.votes[c.id] || state.comments[c.id]) send(c); }); });
 
 status.textContent = BACKEND_URL
-  ? "Впиши имя, посмотри ролики и оцени каждый. Твои оценки видны только организатору."
+  ? "Впиши имя, посмотри ролики и оцени каждый. Голоса видят все."
   : "Сбор голосов ещё не подключён: оценки сохраняются только в этом браузере.";
 
 grid.innerHTML = CREATIVES.map(c => `
@@ -118,6 +122,8 @@ grid.innerHTML = CREATIVES.map(c => `
         <button class="n" data-id="${c.id}" data-v="dislike">👎 Нет</button>
       </div>
       <textarea data-id="${c.id}" placeholder="Комментарий (необязательно)" rows="1"></textarea>
+      <div class="tally"><i class="a"></i><i class="b"></i></div>
+      <div class="tally-txt"></div>
     </div>
   </article>`).join("");
 
@@ -150,10 +156,31 @@ function paint() {
     card.querySelector(".n").classList.toggle("on", v === "dislike");
     const ta = card.querySelector("textarea");
     if (document.activeElement !== ta) ta.value = state.comments[c.id] || "";
+    const { y, n } = counts(all, c.id), t = y + n;
+    card.querySelector(".tally .a").style.width = t ? (y / t * 100) + "%" : "0";
+    card.querySelector(".tally .b").style.width = t ? (n / t * 100) + "%" : "0";
+    card.querySelector(".tally-txt").textContent = t ? `Все: 👍 ${y} · 👎 ${n}` : "Пока никто не голосовал";
   }
   const done = CREATIVES.filter(c => state.votes[c.id]).length;
   document.getElementById("progress").textContent = `Оценено ${done} из ${CREATIVES.length}`;
 
+  const sorted = [...CREATIVES].sort((a, b) => {
+    const A = counts(all, a.id), B = counts(all, b.id);
+    return (B.y - B.n) - (A.y - A.n) || B.y - A.y;
+  });
+  document.getElementById("results").innerHTML = sorted.map(c => {
+    const { y, n } = counts(all, c.id), t = y + n;
+    const who = all.filter(r => r.creative === c.id && (r.vote || r.comment)).map(r => {
+      const mark = r.vote === "like" ? "👍" : r.vote === "dislike" ? "👎" : "💬";
+      return `<li>${mark} ${esc(r.voter || "Без имени")}${r.comment ? " — " + esc(r.comment) : ""}</li>`;
+    }).join("");
+    return `<div class="row">
+      <div class="row-head"><b>${c.name}</b><span class="tag ${c.drop ? "drop" : ""}">${label(c)}</span>
+        <span class="score"><span class="y">👍 ${y}</span> · <span class="n">👎 ${n}</span></span></div>
+      <div class="tally"><i class="a" style="width:${t ? y / t * 100 : 0}%"></i><i class="b" style="width:${t ? n / t * 100 : 0}%"></i></div>
+      ${who ? `<ul class="who">${who}</ul>` : ""}
+    </div>`;
+  }).join("");
   applyFilter();
 }
 
@@ -215,6 +242,8 @@ async function load() {
 }
 
 paint();
+load();
+setInterval(load, 30000);
 }
 </script>
 </body>
