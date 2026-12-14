@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Pile — голосование за креативы</title>
+<style>
+  :root { color-scheme: dark; --bg:#12141a; --card:#1c1f27; --line:#2c303b; --text:#eef0f4; --muted:#9aa0ad; --yes:#2fbf71; --no:#e5484d; --accent:#f5b83d; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow-x:clip; }
+  header { position:sticky; top:0; z-index:5; background:rgba(18,20,26,.95); border-bottom:1px solid var(--line); }
+  .bar { max-width:1280px; margin:0 auto; padding:12px 20px; display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; }
+  h1 { font-size:19px; margin:0; } h1 span { color:var(--muted); font-weight:500; }
+  .grow { flex:1; }
+  input[type=text], textarea { background:#0f1116; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; font-size:16px; }
+  input.need { border-color:var(--accent); box-shadow:0 0 0 2px rgba(245,184,61,.35); }
+  input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { background:none; color:var(--muted); border:0; padding:9px 12px; font:inherit; cursor:pointer; }
+  .seg button.on { background:var(--line); color:var(--text); }
+  .progress { color:var(--muted); font-variant-numeric:tabular-nums; }
+  main { max-width:1280px; margin:0 auto; padding:20px; }
+  .status { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.yes { border-color:var(--yes); } .card.no { border-color:var(--no); }
+  video { width:100%; aspect-ratio:4/5; display:block; background:#000; }
+  .body { padding:12px 14px 14px; display:flex; flex-direction:column; gap:10px; }
+  .title { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; } .title b { font-size:16px; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:99px; background:var(--line); color:var(--muted); }
+  .tag.drop { background:rgba(245,184,61,.15); color:var(--accent); }
+  .words { color:var(--muted); font-size:13px; }
+  .votes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .votes button { border:1px solid var(--line); background:#0f1116; color:var(--text); border-radius:10px; min-height:44px; font:inherit; font-weight:600; cursor:pointer; }
+  .votes .y.on { background:var(--yes); border-color:var(--yes); color:#08130d; }
+  .votes .n.on { background:var(--no); border-color:var(--no); color:#fff; }
+  textarea { width:100%; resize:vertical; min-height:40px; }
+  .tally { display:flex; height:6px; border-radius:3px; overflow:hidden; background:var(--line); }
+  .tally i { display:block; } .tally .a { background:var(--yes); } .tally .b { background:var(--no); }
+  .tally-txt { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  section.results { margin-top:36px; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  .row { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+  .row-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .score { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .score .y { color:var(--yes); font-weight:700; } .score .n { color:var(--no); font-weight:700; }
+  .row .tally { margin-top:8px; }
+  .who { margin:8px 0 0; padding:0; list-style:none; font-size:13px; color:var(--muted); }
+  .who li { padding:2px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Word Pile <span>· креативы для CPI-теста</span></h1>
+    <div class="grow"></div>
+    <input type="text" id="voter" placeholder="Твоё имя" size="14" maxlength="60">
+    <div class="seg" id="filter">
+      <button data-f="all" class="on">Все</button>
+      <button data-f="drop">С падением</button>
+      <button data-f="static">Без падения</button>
+    </div>
+    <span class="progress" id="progress"></span>
+  </div>
+</header>
+<main>
+  <p class="status" id="status"></p>
+  <div class="grid" id="grid"></div>
+  <section class="results">
+    <h2>Сводка по всем голосам</h2>
+    <div id="results"></div>
+  </section>
+</main>
+<script>
+{
+// Ссылка веб-приложения Apps Script (…/exec). Пустая — голоса остаются только в этом браузере.
+const BACKEND_URL = "";
+
+const CREATIVES = [
+  { id: "A_hook-almost",      name: "A · Airport", drop: true,  words: "DEPART, FLIGHT, RUNWAY, ARRIVE" },
+  { id: "airport_static",     name: "Airport",     drop: false, words: "DEPART, FLIGHT, RUNWAY, ARRIVE" },
+  { id: "street-food_drop",   name: "Street Food", drop: true,  words: "BURGER, DONUT, FRIES, KEBABS" },
+  { id: "street-food_static", name: "Street Food", drop: false, words: "BURGER, DONUT, FRIES, KEBABS" },
+  { id: "pets_drop",          name: "Pets",        drop: true,  words: "PUPPY, RABBIT, KITTY, FERRET" },
+  { id: "pets_static",        name: "Pets",        drop: false, words: "PUPPY, RABBIT, KITTY, FERRET" },
+  { id: "pirates_drop",       name: "Pirates",     drop: true,  words: "ANCHOR, CANNON, SWORD, PLANK" },
+  { id: "pirates_static",     name: "Pirates",     drop: false, words: "ANCHOR, CANNON, SWORD, PLANK" },
+  { id: "beach_drop",         name: "Beach",       drop: true,  words: "TOWEL, LOTION, VISOR, SURF" },
+  { id: "beach_static",       name: "Beach",       drop: false, words: "TOWEL, LOTION, VISOR, SURF" },
+];
+const label = c => c.drop ? "С падением" : "Без падения";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+
+const KEY = "wordpile-votes-v2";
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!state) state = { voterId: "v" + Math.random().toString(36).slice(2) + Date.now().toString(36), voter: "", votes: {}, comments: {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+save();
+
+let rows = [];   // все голоса с сервера: { voterId, voter, creative, vote, comment }
+let filter = "all";
+const status = document.getElementById("status");
+const grid = document.getElementById("grid");
+const voterInput = document.getElementById("voter");
+voterInput.value = state.voter;
+voterInput.addEventListener("input", () => { state.voter = voterInput.value.trim(); voterInput.classList.remove("need"); save(); });
+voterInput.addEventListener("change", () => { CREATIVES.forEach(c => { if (state.votes[c.id] || state.comments[c.id]) send(c); }); });
+
+status.textContent = BACKEND_URL
+  ? "Впиши имя, посмотри ролики и оцени каждый. Голоса видят все."
+  : "Сбор голосов ещё не подключён: оценки сохраняются только в этом браузере.";
+
+grid.innerHTML = CREATIVES.map(c => `
+  <article class="card" id="card-${c.id}" data-kind="${c.drop ? "drop" : "static"}">
+    <video src="videos/wordpile_${c.id}.mp4" poster="posters/wordpile_${c.id}.jpg" controls playsinline preload="none"></video>
+    <div class="body">
+      <div class="title"><b>${c.name}</b><span class="tag ${c.drop ? "drop" : ""}">${label(c)}</span></div>
+      <div class="words">${c.words}</div>
+      <div class="votes">
+        <button class="y" data-id="${c.id}" data-v="like">👍 Нравится</button>
+        <button class="n" data-id="${c.id}" data-v="dislike">👎 Нет</button>
+      </div>
+      <textarea data-id="${c.id}" placeholder="Комментарий (необязательно)" rows="1"></textarea>
+      <div class="tally"><i class="a"></i><i class="b"></i></div>
+      <div class="tally-txt"></div>
+    </div>
+  </article>`).join("");
+
+grid.addEventListener("play", e => {
+  document.querySelectorAll("video").forEach(v => { if (v !== e.target) v.pause(); });
+}, true);
+
+// Свои голоса берём из браузера, чужие — с сервера.
+function merged() {
+  const others = rows.filter(r => r.voterId !== state.voterId);
+  const me = CREATIVES.filter(c => state.votes[c.id] || state.comments[c.id]).map(c => ({
+    voterId: state.voterId, voter: state.voter, creative: c.id, vote: state.votes[c.id] || "", comment: state.comments[c.id] || ""
+  }));
+  return others.concat(me);
+}
+function counts(all, id) {
+  let y = 0, n = 0;
+  for (const r of all) if (r.creative === id) { if (r.vote === "like") y++; else if (r.vote === "dislike") n++; }
+  return { y, n };
+}
+
+function paint() {
+  const all = merged();
+  for (const c of CREATIVES) {
+    const card = document.getElementById("card-" + c.id);
+    const v = state.votes[c.id] || "";
+    card.classList.toggle("yes", v === "like");
+    card.classList.toggle("no", v === "dislike");
+    card.querySelector(".y").classList.toggle("on", v === "like");
+    card.querySelector(".n").classList.toggle("on", v === "dislike");
+    const ta = card.querySelector("textarea");
+    if (document.activeElement !== ta) ta.value = state.comments[c.id] || "";
+    const { y, n } = counts(all, c.id), t = y + n;
+    card.querySelector(".tally .a").style.width = t ? (y / t * 100) + "%" : "0";
+    card.querySelector(".tally .b").style.width = t ? (n / t * 100) + "%" : "0";
+    card.querySelector(".tally-txt").textContent = t ? `Все: 👍 ${y} · 👎 ${n}` : "Пока никто не голосовал";
+  }
+  const done = CREATIVES.filter(c => state.votes[c.id]).length;
+  document.getElementById("progress").textContent = `Оценено ${done} из ${CREATIVES.length}`;
+
+  const sorted = [...CREATIVES].sort((a, b) => {
+    const A = counts(all, a.id), B = counts(all, b.id);
+    return (B.y - B.n) - (A.y - A.n) || B.y - A.y;
+  });
+  document.getElementById("results").innerHTML = sorted.map(c => {
+    const { y, n } = counts(all, c.id), t = y + n;
+    const who = all.filter(r => r.creative === c.id && (r.vote || r.comment)).map(r => {
+      const mark = r.vote === "like" ? "👍" : r.vote === "dislike" ? "👎" : "💬";
+      return `<li>${mark} ${esc(r.voter || "Без имени")}${r.comment ? " — " + esc(r.comment) : ""}</li>`;
+    }).join("");
+    return `<div class="row">
+      <div class="row-head"><b>${c.name}</b><span class="tag ${c.drop ? "drop" : ""}">${label(c)}</span>
+        <span class="score"><span class="y">👍 ${y}</span> · <span class="n">👎 ${n}</span></span></div>
+      <div class="tally"><i class="a" style="width:${t ? y / t * 100 : 0}%"></i><i class="b" style="width:${t ? n / t * 100 : 0}%"></i></div>
+      ${who ? `<ul class="who">${who}</ul>` : ""}
+    </div>`;
+  }).join("");
+  applyFilter();
+}
+
+function applyFilter() {
+  document.querySelectorAll(".card").forEach(card => {
+    card.style.display = filter === "all" || card.dataset.kind === filter ? "" : "none";
+  });
+}
+document.querySelectorAll("#filter button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#filter button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); filter = b.dataset.f; applyFilter();
+}));
+
+function send(c) {
+  if (!BACKEND_URL) return;
+  const body = new URLSearchParams({
+    voterId: state.voterId, voter: state.voter, creative: c.id, variant: label(c),
+    vote: state.votes[c.id] || "", comment: state.comments[c.id] || ""
+  });
+  fetch(BACKEND_URL, { method: "POST", mode: "no-cors", body }).then(
+    () => { status.textContent = "Голос сохранён."; },
+    () => { status.textContent = "Не удалось отправить голос. Проверь интернет и нажми ещё раз."; });
+}
+
+function needName() {
+  if (state.voter) return false;
+  voterInput.classList.add("need"); voterInput.focus();
+  status.textContent = "Сначала впиши имя вверху, чтобы голоса не перепутались.";
+  return true;
+}
+
+grid.addEventListener("click", e => {
+  const b = e.target.closest(".votes button");
+  if (!b || needName()) return;
+  const c = CREATIVES.find(x => x.id === b.dataset.id);
+  state.votes[c.id] = state.votes[c.id] === b.dataset.v ? "" : b.dataset.v;
+  if (!state.votes[c.id]) delete state.votes[c.id];
+  save(); paint(); send(c);
+});
+const timers = {};
+grid.addEventListener("input", e => {
+  const ta = e.target.closest("textarea");
+  if (!ta) return;
+  const c = CREATIVES.find(x => x.id === ta.dataset.id);
+  if (ta.value.trim()) state.comments[c.id] = ta.value; else delete state.comments[c.id];
+  save();
+  clearTimeout(timers[c.id]);
+  timers[c.id] = setTimeout(() => { if (!needName()) { paint(); send(c); } }, 1000);
+});
+
+async function load() {
+  if (!BACKEND_URL) return;
+  try {
+    const r = await fetch(BACKEND_URL);
+    const d = await r.json();
+    rows = Array.isArray(d.rows) ? d.rows : [];
+    paint();
+  } catch (e) { status.textContent = "Не удалось загрузить общие голоса. Обнови страницу."; }
+}
+
+paint();
+load();
+setInterval(load, 30000);
+}
+</script>
+</body>
+</html>
