@@ -113,7 +113,7 @@ status.textContent = BACKEND_URL
 
 grid.innerHTML = CREATIVES.map(c => `
   <article class="card" id="card-${c.id}" data-kind="${c.drop ? "drop" : "static"}">
-    <video src="videos/wordpile_${c.id}.mp4" poster="posters/wordpile_${c.id}.jpg" controls playsinline preload="none"></video>
+    <video src="videos/wordpile_${c.id}.mp4?v=2" poster="posters/wordpile_${c.id}.jpg?v=2" controls playsinline preload="none"></video>
     <div class="body">
       <div class="title"><b>${c.name}</b><span class="tag ${c.drop ? "drop" : ""}">${label(c)}</span></div>
       <div class="words">${c.words}</div>
