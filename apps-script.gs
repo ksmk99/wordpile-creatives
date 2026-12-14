@@ -41,12 +41,9 @@ function doPost(e) {
   }
 }
 
-// Все голоса для сводки на сайте.
+// Голоса смотрит только владелец таблицы; публичная ссылка их не отдаёт.
 function doGet() {
-  const data = sheet_().getDataRange().getValues().slice(1);
-  return json_({
-    rows: data.map(r => ({ voterId: r[1], voter: r[2], creative: r[3], vote: r[5], comment: r[6] }))
-  });
+  return json_({ ok: true });
 }
 
 function json_(obj) {
