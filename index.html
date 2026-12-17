@@ -85,8 +85,8 @@ const CREATIVES = [
   { id: "pets_static",        name: "Pets",        drop: false, words: "PUPPY, RABBIT, MOUSE, TURTLE" },
   { id: "pirates_drop",       name: "Pirates",     drop: true,  words: "ANCHOR, CANNON, SWORD, PLANK" },
   { id: "pirates_static",     name: "Pirates",     drop: false, words: "ANCHOR, CANNON, SWORD, PLANK" },
-  { id: "beach_drop",         name: "Beach",       drop: true,  words: "TOWEL, LOTION, VISOR, SURF" },
-  { id: "beach_static",       name: "Beach",       drop: false, words: "TOWEL, LOTION, VISOR, SURF" },
+  { id: "beach_drop",         name: "Beach",       drop: true,  words: "TOWEL, BUCKET, OCEAN, CRAB" },
+  { id: "beach_static",       name: "Beach",       drop: false, words: "TOWEL, BUCKET, OCEAN, CRAB" },
 ];
 const label = c => c.drop ? "С падением" : "Без падения";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
@@ -113,7 +113,7 @@ status.textContent = BACKEND_URL
 
 grid.innerHTML = CREATIVES.map(c => `
   <article class="card" id="card-${c.id}" data-kind="${c.drop ? "drop" : "static"}">
-    <video src="videos/wordpile_${c.id}.mp4?v=4" poster="posters/wordpile_${c.id}.jpg?v=4" controls playsinline preload="none"></video>
+    <video src="videos/wordpile_${c.id}.mp4?v=5" poster="posters/wordpile_${c.id}.jpg?v=5" controls playsinline preload="none"></video>
     <div class="body">
       <div class="title"><b>${c.name}</b><span class="tag ${c.drop ? "drop" : ""}">${label(c)}</span></div>
       <div class="words">${c.words}</div>
