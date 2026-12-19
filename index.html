@@ -15,7 +15,7 @@
   input[type=text], textarea { background:#0f1116; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; font-size:16px; }
   input.need { border-color:var(--accent); box-shadow:0 0 0 2px rgba(245,184,61,.35); }
   input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg { display:inline-flex; flex-wrap:wrap;border:1px solid var(--line); border-radius:8px; overflow:hidden; }
   .seg button { background:none; color:var(--muted); border:0; padding:9px 12px; font:inherit; cursor:pointer; }
   .seg button.on { background:var(--line); color:var(--text); }
   .progress { color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -57,6 +57,9 @@
     <input type="text" id="voter" placeholder="Твоё имя" size="14" maxlength="60">
     <div class="seg" id="filter">
       <button data-f="all" class="on">Все</button>
+      <button data-f="aha">Aha</button>
+      <button data-f="last">Last words</button>
+      <button data-f="wiw">Word in word</button>
       <button data-f="drop">С падением</button>
       <button data-f="static">Без падения</button>
     </div>
@@ -87,8 +90,16 @@ const CREATIVES = [
   { id: "pirates_static",     name: "Pirates",     drop: false, words: "ANCHOR, CANNON, SWORD, PLANK" },
   { id: "beach_drop",         name: "Beach",       drop: true,  words: "TOWEL, BUCKET, OCEAN, CRAB" },
   { id: "beach_static",       name: "Beach",       drop: false, words: "TOWEL, BUCKET, OCEAN, CRAB" },
+  { id: "S1_aha_animals",           name: "Animals", scenario: "aha",  words: "Серия мимо, потом находит слово" },
+  { id: "S1_aha_food",              name: "Food",    scenario: "aha",  words: "Серия мимо, потом находит слово" },
+  { id: "S2_last-words_animals",    name: "Animals", scenario: "last", words: "Часть слов найдена, добивает остаток" },
+  { id: "S2_last-words_food",       name: "Food",    scenario: "last", words: "Часть слов найдена, добивает остаток" },
+  { id: "S3_word-in-word_animals",  name: "Animals", scenario: "wiw",  words: "Слово внутри слова" },
+  { id: "S3_word-in-word_food",     name: "Food",    scenario: "wiw",  words: "Слово внутри слова" },
 ];
-const label = c => c.drop ? "С падением" : "Без падения";
+const SCENARIOS = { aha: "Aha", last: "Last words", wiw: "Word in word" };
+const kind = c => c.scenario || (c.drop ? "drop" : "static");
+const label = c => c.scenario ? SCENARIOS[c.scenario] : c.drop ? "С падением" : "Без падения";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
 
 const KEY = "wordpile-votes-v2";
@@ -112,7 +123,7 @@ status.textContent = BACKEND_URL
   : "Сбор голосов ещё не подключён: оценки сохраняются только в этом браузере.";
 
 grid.innerHTML = CREATIVES.map(c => `
-  <article class="card" id="card-${c.id}" data-kind="${c.drop ? "drop" : "static"}">
+  <article class="card" id="card-${c.id}" data-kind="${kind(c)}">
     <video src="videos/wordpile_${c.id}.mp4?v=5" poster="posters/wordpile_${c.id}.jpg?v=5" controls playsinline preload="none"></video>
     <div class="body">
       <div class="title"><b>${c.name}</b><span class="tag ${c.drop ? "drop" : ""}">${label(c)}</span></div>
