@@ -57,6 +57,7 @@
     <input type="text" id="voter" placeholder="Твоё имя" size="14" maxlength="60">
     <div class="seg" id="filter">
       <button data-f="all" class="on">Все</button>
+      <button data-f="final">Final test</button>
       <button data-f="aha">Aha</button>
       <button data-f="last">Last words</button>
       <button data-f="wiw">Word in word</button>
@@ -80,6 +81,9 @@
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyT5ioOX-g-sq68CzXGFmVYjVhRs2zW0Mx2sKYGV8UrvBAEYo_ERYEJgRguo2shXYs-cw/exec";
 
 const CREATIVES = [
+  { id: "Q_sna-animals",     name: "Animals",     scenario: "final", words: "Финальный тест" },
+  { id: "Q_pea-food",        name: "Food",        scenario: "final", words: "Финальный тест" },
+  { id: "Q_pea-food-errors", name: "Food · ошибки", scenario: "final", words: "Финальный тест, с ошибками" },
   { id: "A_hook-almost",      name: "A · Airport", drop: true,  words: "PILOTS, FLIGHT, RUNWAY, TICKET" },
   { id: "airport_static",     name: "Airport",     drop: false, words: "PILOTS, FLIGHT, RUNWAY, TICKET" },
   { id: "street-food_drop",   name: "Street Food", drop: true,  words: "BURGER, DONUT, FRIES, HOTDOG" },
@@ -97,7 +101,7 @@ const CREATIVES = [
   { id: "S3_word-in-word_animals",  name: "Animals", scenario: "wiw",  words: "Слово внутри слова" },
   { id: "S3_word-in-word_food",     name: "Food",    scenario: "wiw",  words: "Слово внутри слова" },
 ];
-const SCENARIOS = { aha: "Aha", last: "Last words", wiw: "Word in word" };
+const SCENARIOS = { final: "Final test", aha: "Aha", last: "Last words", wiw: "Word in word" };
 const kind = c => c.scenario || (c.drop ? "drop" : "static");
 const label = c => c.scenario ? SCENARIOS[c.scenario] : c.drop ? "С падением" : "Без падения";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
